@@ -223,9 +223,11 @@ export function MainPage({ nickname }: { nickname: string }) {
           <nav className="topnav__links" aria-label="메인 메뉴">
             <a href="#all">게임</a>
             <Link to="/games/fishing">힐링</Link>
+            {/* 드럼 연습은 따로 만든 한 장짜리 페이지(public/drum) — 라우터를 안 거치고 바로 엶 */}
+            <a href="/drum/index.html">드럼</a>
             <Link to="/meeting">수다방</Link>
           </nav>
-          <button type="button" className="me-chip" onClick={() => setSheet({ kind: 'me' })}>
+          <button type="button" className="me-chip" aria-label={`내 정보 (${nickname})`} onClick={() => setSheet({ kind: 'me' })}>
             <AvatarFace look={look} size={30} />
             <span className="me-chip__name">{nickname}</span>
           </button>
@@ -341,6 +343,21 @@ export function MainPage({ nickname }: { nickname: string }) {
           </span>
           <IconChevronRight className="talk__go" />
         </Link>
+
+        <a className="talk talk--drum" href="/drum/index.html">
+          <span className="talk__icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <ellipse cx="12" cy="11" rx="9" ry="4" />
+              <path d="M3 11v6c0 2.2 4 4 9 4s9-1.8 9-4v-6" />
+              <path d="m10 10-7-7m11 7 7-7" />
+            </svg>
+          </span>
+          <span className="talk__body">
+            <strong>드럼 연습</strong>
+            <span>8비트 악보 보고 들으며 연습 · 빠르기 조절 · 내 리듬 만들기</span>
+          </span>
+          <IconChevronRight className="talk__go" />
+        </a>
 
         <Link className="talk" to="/meeting">
           <span className="talk__icon">

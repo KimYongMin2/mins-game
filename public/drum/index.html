@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>8비트 드럼 악보</title>
+<!-- Music glyph outlines: Bravura, (c) Steinberg Media Technologies GmbH, SIL Open Font License 1.1 -->
+<style>
+:root{--bg:#fff;--ink:#1a1a1c;--sub:#5f5f68;--hi:#ffe08a;--line:#c9c9d0}
+@media screen and (prefers-color-scheme:dark){:root{--bg:#17171a;--ink:#f1f1f3;--sub:#a9a9b2;--hi:#6b5210;--line:#4a4a52}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.5}
+main{max-width:1040px;margin:0 auto;padding:0 16px 32px}
+h1{font-size:26px;margin:24px 0 8px;text-align:center}
+h2{font-size:18px;margin:24px 0 4px}
+.bar{position:sticky;top:0;background:var(--bg);display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);z-index:1}
+#bpm{flex:1;min-width:100px}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 28px}
+.ex{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:4px}
+.no{font-weight:600}
+svg{width:100%;display:block;color:var(--ink)}
+.mine{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+#mine{flex:1;min-width:180px;font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+#msg{color:var(--sub);margin:4px 0}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+@media print{@page{size:A4;margin:14mm}.bar,.ex button,.own,.cur{display:none!important}main{padding:0}.grid{grid-template-columns:1fr 1fr}h1{margin-top:0}h2{margin-top:14px;break-after:avoid}.ex{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<h1>8비트 드럼 악보</h1>
+<div class="bar"><label for="bpm">빠르기</label><input id="bpm" type="range" min="40" max="160" step="5" value="70"><span id="bv">70 BPM</span></div>
+<div id="list"></div>
+<section class="own"><h2>내 리듬</h2>
+<div class="mine"><input id="mine" type="text" aria-label="내 리듬" aria-describedby="msg" autocomplete="off" placeholder="쿵 치 따 치쿵 치 쿵 따 치"><button id="use">적용</button></div>
+<p id="msg" aria-live="polite">쿵, 치, 따를 띄어쓰기로 8칸 쓰세요. 붙여 쓰면 16분음표가 됩니다.</p>
+<div id="own" class="grid"></div></section>
+</main>
+<script>
+const G={"clef": "M160 -235V235Q160 241 156 246Q152 250 146 250H14Q8 250 4 246Q0 241 0 235V-235Q0 -241 4 -245Q8 -250 14 -250H146Q152 -250 156 -245Q160 -241 160 -235ZM382 235Q382 241 378 246Q374 250 368 250H236Q230 250 226 246Q222 241 222 235V-235Q222 -241 226 -245Q230 -250 236 -250H368Q374 -250 378 -245Q382 -241 382 -235Z", "four": "M362 -74V140Q362 146 360 152Q358 157 350 157Q343 157 339 155Q334 153 330 148L235 33Q232 29 229 24Q226 19 226 10V-74H91Q158 -11 241 101Q324 212 334 233L335 236Q335 243 331 247Q326 251 320 251Q312 251 289 250Q267 249 252 249Q237 249 213 250Q189 251 181 251Q174 251 166 248Q159 244 158 232Q153 136 105 49Q58 -38 30 -73L24 -81Q24 -81 24 -82L23 -83Q20 -90 20 -95Q20 -103 26 -107Q31 -112 40 -112H226V-175Q225 -195 213 -203Q200 -210 186 -210Q174 -210 169 -216Q163 -221 163 -229Q163 -237 167 -243Q171 -250 182 -250H395Q403 -250 409 -245Q415 -239 415 -229Q415 -219 408 -214Q401 -209 393 -209Q385 -210 374 -202Q363 -194 362 -171V-112H435Q450 -111 450 -93Q450 -84 447 -79Q443 -74 435 -74Z", "head": "M97 -125Q168 -123 229 -73Q291 -24 295 42Q294 81 268 103Q241 125 198 125Q113 123 58 74Q2 25 0 -42Q1 -81 28 -103Q56 -125 97 -125Z", "x": "M285 -99 166 0 285 100Q287 102 289 105Q290 108 290 111Q290 117 286 121Q282 125 277 125Q275 125 274 124Q272 124 270 123L144 18L20 123Q17 125 12 125Q7 125 3 121Q0 117 0 112Q0 109 1 106Q3 102 5 100L124 0L5 -99Q2 -101 1 -104Q0 -107 0 -110Q0 -116 4 -120Q7 -125 13 -125Q17 -125 20 -122L144 -17L270 -122Q274 -125 277 -125Q283 -125 287 -120Q290 -116 290 -111Q290 -103 285 -99Z", "f8": "M240 760Q251 728 256 693Q261 657 261 623Q260 576 247 525Q233 474 221 446Q195 382 147 326Q98 271 0 236V1Q0 -6 5 -10Q10 -14 16 -14Q23 -14 31 -9Q38 -4 40 8Q55 79 98 145Q141 210 182 269Q231 344 268 431Q304 518 306 612Q305 672 295 720Q285 768 278 793Q276 801 272 805Q267 808 262 808Q250 808 242 795Q233 782 240 760Z", "f16": "M240 786Q252 722 248 657Q245 592 217 533Q164 432 108 409Q52 385 5 388H0V1Q0 -3 5 -6Q9 -9 17 -9Q23 -9 29 -7Q35 -4 37 4Q66 112 160 180Q253 247 282 358Q285 375 285 394Q284 441 274 478Q264 515 260 521Q259 524 259 528Q259 531 260 533Q260 535 260 537Q286 595 290 662Q294 729 281 790Q277 806 272 810Q266 813 257 812Q248 811 243 805Q238 799 240 786ZM226 456Q230 456 234 454Q238 452 239 449Q243 444 244 437Q245 430 246 424Q247 413 247 404Q247 354 220 315Q194 276 152 244Q109 212 62 210H54Q48 210 44 213Q40 216 40 220Q40 222 41 223Q58 282 93 313Q128 345 165 383Q181 400 194 416Q207 433 219 452Q222 456 226 456Z", "r4": "M78 -38Q90 -53 101 -68Q111 -82 121 -98Q123 -101 125 -106Q127 -110 127 -112Q127 -113 127 -114Q127 -115 126 -116Q124 -119 122 -120Q119 -121 115 -121Q112 -121 107 -120Q102 -119 99 -118Q97 -118 95 -118L87 -115Q48 -116 25 -145Q2 -173 1 -211Q1 -248 32 -286Q62 -324 117 -366Q123 -370 130 -373Q137 -375 143 -375Q148 -375 153 -373Q157 -372 158 -369Q160 -365 160 -362Q160 -355 155 -349Q150 -343 144 -338Q134 -337 127 -323Q120 -310 118 -302Q114 -290 114 -276Q114 -245 130 -224Q146 -204 177 -203Q199 -203 221 -209Q243 -215 256 -220L257 -221Q260 -222 262 -222Q264 -222 265 -222Q270 -222 270 -218Q269 -208 256 -189Q243 -171 233 -161Q204 -127 184 -95Q165 -63 164 -22Q164 -20 164 -19L165 -12Q165 -10 165 -9Q169 34 190 71Q210 107 231 138Q235 146 235 153Q235 161 233 166Q231 172 231 172Q222 182 155 262Q87 342 66 365Q62 369 57 371Q53 373 48 373Q40 373 34 368Q28 363 28 352Q28 345 32 336Q38 327 64 292Q90 257 93 202Q93 174 80 142Q66 110 33 75Q26 67 22 60Q19 52 19 46Q20 35 24 29Q28 22 29 22Z", "r8": "M134 107Q133 135 114 154Q95 173 67 174Q39 173 20 154Q1 135 0 107Q0 91 8 78Q15 65 27 56Q39 48 53 43Q67 39 81 39Q92 39 102 41Q112 43 120 46Q130 49 138 52Q147 56 156 61Q159 62 161 62Q164 62 165 59Q166 57 166 53Q166 48 165 42Q159 21 124 -79Q89 -179 72 -238Q73 -247 84 -249Q95 -251 101 -251Q109 -251 119 -249Q128 -247 136 -241Q144 -218 188 -64Q231 90 237 112Q240 126 243 136Q246 147 247 151Q246 158 242 162Q237 166 235 167Q234 167 231 167Q228 166 224 163Q217 155 189 128Q161 101 134 97Z", "r16": "M208 111Q207 140 188 159Q169 178 140 179Q111 178 92 159Q73 140 72 111Q73 80 98 62Q122 43 152 43Q172 43 193 49Q213 55 230 65Q234 67 237 67Q242 67 242 60Q239 40 216 -30Q192 -100 184 -120Q177 -134 162 -143Q147 -151 135 -151Q136 -145 136 -141Q135 -112 116 -93Q97 -74 68 -73Q39 -74 20 -93Q1 -112 0 -141Q1 -172 26 -190Q50 -209 80 -209Q100 -209 119 -203Q138 -197 155 -188Q159 -188 159 -194L158 -195Q158 -196 158 -196L63 -479Q63 -479 63 -480L62 -481Q62 -488 69 -494Q77 -500 93 -500Q114 -500 121 -493Q129 -486 131 -477L247 -96Q267 -31 279 12Q292 54 292 56Q294 61 305 102Q316 142 319 157Q319 158 320 159Q320 160 320 161Q320 166 316 168Q312 171 310 172Q306 172 304 171Q301 170 299 168Q292 160 264 133Q235 105 208 101Z", "dot": "M100 0Q100 22 86 36Q72 50 50 50Q29 50 15 36Q1 22 0 0Q1 -21 15 -35Q29 -49 50 -50Q72 -49 86 -35Q100 -21 100 0Z"};
+const DATA=[
+['기본',['쿵 치 따 치 쿵 치 따 치']],
+['8비트 기본',['쿵 치 따 쿵 쿵 치 따 치','쿵 치 따 치 쿵 쿵 따 치']],
+['8비트 변형',['쿵 쿵 따 쿵 쿵 치 따 치','쿵 쿵 따 치 쿵 쿵 따 치','쿵 치 따 치 치 쿵 따 치','쿵 치 따 쿵 치 쿵 따 치']],
+['8비트 엇박',['쿵 치 따 치 쿵쿵 치 따 치','쿵 치 따 치 쿵쿵 쿵 따 치','쿵 치 따 치쿵 치 쿵 따 치','쿵 쿵 따 치쿵 치 쿵 따 치','쿵 치쿵 따 쿵 쿵 치쿵 따 치','쿵 치 따 치따 치 쿵 따 치']]];
+const $=id=>document.getElementById(id);
+function parse(str){
+  str=str.normalize('NFC').trim();
+  if(/[^쿵치따\s]/.test(str))return'쿵, 치, 따만 쓸 수 있어요.';
+  let t=str.split(/\s+/).filter(Boolean);
+  if(t.length==1&&str.length==8)t=[...str];
+  if(t.length!=8)return'8칸이 필요해요. 지금은 '+t.length+'칸이에요.';
+  if(t.some(c=>c.length>2))return'한 칸에는 두 글자까지 쓸 수 있어요.';
+  const r={h:Array(16).fill(0),s:Array(16).fill(0),k:Array(16).fill(0)};
+  t.forEach((c,i)=>{r.h[i*2]=1;[...c].forEach((ch,j)=>{r[ch=='쿵'?'k':ch=='따'?'s':'h'][i*2+j]=1})});
+  return r;
+}
+const S=10,T=52,X=i=>96+i*22+Math.floor(i/4)*5,HW=11.8,W=480;
+const gl=(n,x,y)=>`<path d="${G[n]}" transform="translate(${x} ${y}) scale(.04 -.04)"/>`;
+const rc=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+function beams(n,sx,y,dir){
+  let o='';if(n.length<2)return o;
+  const a=sx(n[0].p),b=sx(n[n.length-1].p);
+  o+=rc(a-.6,dir>0?y:y-5,b-a+1.2,5);
+  const y2=dir>0?y+7.5:y-12.5;
+  n.forEach((q,i)=>{
+    if(q.d!=1)return;
+    const nx=n[i+1],pv=n[i-1],x=sx(q.p);
+    if(nx&&nx.d==1)o+=rc(x-.6,y2,sx(nx.p)-x+1.2,5);
+    else if(!(pv&&pv.d==1))o+=pv?rc(x-11,y2,11.6,5):rc(x-.6,y2,11.6,5);
+  });
+  return o;
+}
+function score(r){
+  let o='';
+  for(let i=0;i<5;i++)o+=rc(4,T+i*S-.5,W-8,1);
+  o+=rc(4,T,5,40)+rc(12,T,1.4,40)+rc(W-9,T,5,40)+rc(W-13.4,T,1.4,40);
+  for(const x of [18.5,W-18.5])for(const y of [15,25])o+=`<circle cx="${x}" cy="${T+y}" r="2.1"/>`;
+  o+=gl('clef',30,T+20)+gl('four',58,T+10)+gl('four',58,T+30);
+  for(let b=0;b<4;b++){
+    const seq=f=>{const p=[0,1,2,3].filter(j=>f(b*4+j));return p.map((j,i)=>({p:b*4+j,d:(p[i+1]??4)-j}))};
+    const up=seq(j=>r.h[j]||r.s[j]),ux=p=>X(p)+HW-.6,UY=T-36;
+    up.forEach(n=>{
+      const x=X(n.p);
+      if(r.h[n.p])o+=gl('x',x,T-5);
+      if(r.s[n.p])o+=gl('head',x,T+15);
+      const bot=r.s[n.p]?T+13.5:T-9;
+      o+=rc(ux(n.p)-.6,UY,1.2,bot-UY);
+    });
+    o+=beams(up,ux,UY,1);
+    const dn=seq(j=>r.k[j]),dx=p=>X(p)+.6,DY=T+70,rest=dn.length?dn[0].p-b*4:4;
+    if(rest)o+=gl(['','r16','r8','r8','r4'][rest],X(b*4)+1,T+40)+(rest==3?gl('dot',X(b*4)+14,T+35):'');
+    dn.forEach(n=>{
+      o+=gl('head',X(n.p),T+35)+rc(dx(n.p)-.6,T+36.5,1.2,DY-T-36.5);
+      if(n.d==3)o+=gl('dot',X(n.p)+15,T+35);
+      if(dn.length==1&&n.d<4)o+=gl(n.d==1?'f16':'f8',dx(n.p)-.6,DY);
+    });
+    o+=beams(dn,dx,DY,-1);
+  }
+  return `<svg viewBox="0 0 ${W} 130" role="img" aria-label="드럼 악보 한 마디"><rect class="cur" y="6" width="22" height="120" rx="3" fill="var(--hi)" visibility="hidden"/><g fill="currentColor">${o}</g></svg>`;
+}
+let ac,nb,timer,now=null,pos=0,next=0;
+function env(v,at,d){const g=ac.createGain();g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.001,at+d);g.connect(ac.destination);return g}
+function noise(at,f,v,d){const n=ac.createBufferSource(),h=ac.createBiquadFilter();n.buffer=nb;h.type='highpass';h.frequency.value=f;n.connect(h);h.connect(env(v,at,d));n.start(at);n.stop(at+d)}
+function kick(at){const o=ac.createOscillator();o.frequency.setValueAtTime(150,at);o.frequency.exponentialRampToValueAtTime(45,at+.12);o.connect(env(.9,at,.22));o.start(at);o.stop(at+.23)}
+function tick(){
+  const me=now;if(!me)return;
+  if(next<ac.currentTime)next=ac.currentTime+.02;
+  while(next<ac.currentTime+.12){
+    const k=pos,r=me.r;
+    if(r.h[k])noise(next,7000,.2,.05);
+    if(r.s[k])noise(next,1200,.5,.16);
+    if(r.k[k])kick(next);
+    if(r.h[k]||r.s[k]||r.k[k])setTimeout(()=>{if(now==me){me.cur.setAttribute('x',X(k)-5);me.cur.setAttribute('visibility','visible')}},Math.max(0,(next-ac.currentTime)*1000));
+    next+=15/$('bpm').value;pos=(pos+1)%16;
+  }
+}
+function stop(){clearInterval(timer);if(now){now.btn.textContent='재생';now.cur.setAttribute('visibility','hidden')}now=null}
+async function play(me){
+  if(now==me)return stop();
+  stop();
+  if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();nb=ac.createBuffer(1,Math.ceil(ac.sampleRate*.3),ac.sampleRate);const d=nb.getChannelData(0);for(let j=0;j<d.length;j++)d[j]=Math.random()*2-1}
+  now=me;me.btn.textContent='정지';
+  await ac.resume();if(now!=me)return;
+  clearInterval(timer);pos=0;next=ac.currentTime+.08;timer=setInterval(tick,25);
+}
+function add(box,no,r){
+  const e=document.createElement('div');e.className='ex';
+  e.innerHTML=`<span class="no">${no}</span>${score(r)}<button aria-label="${no?no+'번 ':''}재생">재생</button>`;
+  box.append(e);
+  const me={r,btn:e.querySelector('button'),cur:e.querySelector('.cur')};
+  me.btn.removeAttribute('aria-label');me.btn.onclick=()=>play(me);
+}
+let no=0;
+for(const [title,rs] of DATA){
+  const s=document.createElement('section');s.innerHTML=`<h2>${title}</h2><div class="grid"></div>`;$('list').append(s);
+  rs.forEach(x=>add(s.lastChild,++no,parse(x)));
+}
+$('bpm').oninput=()=>$('bv').textContent=$('bpm').value+' BPM';
+function useMine(){const r=parse($('mine').value);if(typeof r=='string'){$('msg').textContent=r;return}stop();$('own').innerHTML='';add($('own'),'',r);$('msg').textContent='악보로 그렸어요.'}
+$('use').onclick=useMine;
+$('mine').onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing)useMine()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+</script>
+</body>
+</html>

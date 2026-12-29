@@ -590,6 +590,35 @@ html:has(.arcade) body {
   white-space: nowrap;
 }
 
+/* 폰: 메뉴가 네 개라 한 줄에 들어가게 좁힌다 (닉네임은 숨기고 얼굴만) */
+@media (max-width: 479px) {
+  .topnav__in {
+    gap: 12px;
+    padding: 0 12px;
+  }
+
+  .topnav__logo {
+    font-size: 1.0625rem;
+  }
+
+  .topnav__links {
+    gap: 12px;
+  }
+
+  .topnav__links a {
+    font-size: 0.875rem;
+  }
+
+  .me-chip {
+    flex: none;
+    padding: 0 4px;
+  }
+
+  .me-chip__name {
+    display: none;
+  }
+}
+
 /* 큰 배너 */
 .banner {
   position: relative;
@@ -1201,6 +1230,11 @@ html:has(.arcade) body {
 /* 낚시터 띠 (수다방 띠와 같은 모양, 바다색) */
 .talk--fish {
   background: linear-gradient(100deg, #1f5f9c, #2d86c6);
+}
+
+/* 드럼 연습 띠 */
+.talk--drum {
+  background: #8f2f2a;
 }
 
 .talk + .talk {
