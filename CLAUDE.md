@@ -1257,6 +1257,7 @@ src/
 
 # 드럼 연습 — 따로 만든 한 장짜리 페이지
 
-- 위치: `public/drum/index.html` · 주소: `/drum/index.html` · 사용자 요청 2026-12-29 (사용자가 준 파일을 **고치지 않고 그대로** 둠 — React·`.arcade` 테마와 상관없음, 닉네임 없이도 열림). 악보 기호는 Bravura(SIL OFL, `public/drum/LICENSE-Bravura.txt`를 같이 둬야 함)
+- 위치: `public/drum/index.html` · 주소: `/drum/index.html` · 사용자 요청 2026-12-29 (사용자가 준 파일 그대로 + 아래 저장 기능만 더함 — React·`.arcade` 테마와 상관없음, 닉네임 없이도 열림). 악보 기호는 Bravura(SIL OFL, `public/drum/LICENSE-Bravura.txt`를 같이 둬야 함)
 - 들어가는 곳: 메인 메뉴 줄 '드럼'(힐링 옆)과 힐링 띠 아래 '드럼 연습' 띠. 라우터 화면이 아니라서 `Link`가 아닌 `<a>`
 - 메뉴가 네 개가 되어 폰(480px 미만)에선 메뉴 줄 간격을 좁히고 내 캐릭터 칩은 얼굴만(닉네임 숨김)
+- **내 리듬 저장** (사용자 요청 2026-12-29): [적용]으로 그린 리듬에 이름(비우면 '내 리듬 n')을 붙여 [저장] → 아래 '저장한 리듬'에 악보로 쌓임, 재생하면 저장할 때 빠르기로 바뀜, 삭제는 두 번 눌러야 됨. 이 기기에만(localStorage `drum-rhythms`)
